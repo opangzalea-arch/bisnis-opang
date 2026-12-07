@@ -1037,7 +1037,7 @@
       const cats = ['Semua', ...new Set(products.map(p => p.category || 'Umum'))];
       const wrap = document.getElementById('pos-categories');
       wrap.innerHTML = cats.map(c => `
-        <button class="cat-pill ${c === selectedCategory ? 'active' : ''}" onclick="selectCategory('${c.replace(/'/g, "\'")}')">${c}</button>
+        <button class="cat-pill ${c === selectedCategory ? 'active' : ''}" onclick="selectCategory('${c.replace(/'/g, '\\'')}')">${c}</button>
       `).join('');
     }
 
@@ -1517,7 +1517,8 @@ _${storeSettings.footer}_`;
       if (!file) return;
       const reader = new FileReader();
       reader.onload = async (ev) => {
-        const lines = ev.target.result.split(/?
+        const lines = ev.target.result.split(/
+?
 /).filter(l => l.trim());
         let imported = 0;
         for (let i = 1; i < lines.length; i++) {
