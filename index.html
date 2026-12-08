@@ -1045,62 +1045,22 @@
       } catch (e) {}
     }
 
-    // ==================== INITIALIZATION ====================
-    async function bootstrap() {
-      try {
-        await initDB();
-        products = await dbGetAll('products');
-        transactions = await dbGetAll('transactions');
-        const savedSet = await dbGetAll('settings');
-        if (savedSet.length) {
-          const found = savedSet.find((s) => s.key === 'store');
-          if (found) storeSettings = found.value;
-        }
-
-        if (products.length === 0 && !safeGetFlag('warung_initialized')) {
-          for (const p of DEMO_PRODUCTS) {
-            await dbPut('products', p);
-          }
-          products = [...DEMO_PRODUCTS];
-          safeSetFlag('warung_initialized', '1');
-        }
-      } catch (err) {
-        products = [...DEMO_PRODUCTS];
-      }
-
-      applySettingsUI();
-      document.getElementById('history-date-filter').value = todayStr();
-      document.getElementById('report-date').value = todayStr();
-      document.getElementById('report-month').value = monthStr();
-
-      renderCategories();
-      renderPOSGrid();
-      renderInventoryTable();
-      renderHistoryTable();
-      renderReport();
-      focusScannerInput();
-    }
-
-    function applySettingsUI() {
-      document.getElementById('header-store-name').textContent = storeSettings.name;
-      document.getElementById('set-store-name').value = storeSettings.name;
-      document.getElementById('set-store-address').value = storeSettings.address;
-      document.getElementById('set-store-footer').value = storeSettings.footer;
-    }
-
     // ==================== NAVIGATION ====================
-    document.querySelectorAll('.nav-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
-        document.querySelectorAll('.view-section').forEach((v) => v.classList.remove('active'));
-        btn.classList.add('active');
-        const tab = btn.dataset.tab;
-        document.getElementById('view-' + tab).classList.add('active');
-        if (tab === 'kasir') { renderCategories(); renderPOSGrid(); focusScannerInput(); }
-        if (tab === 'barang') renderInventoryTable();
-        if (tab === 'riwayat') renderHistoryTable();
-        if (tab === 'laporan') renderReport();
+    function activateTab(tab) {
+      document.querySelectorAll('.nav-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.tab === tab);
       });
+      document.querySelectorAll('.view-section').forEach((v) => {
+        v.classList.toggle('active', v.id === 'view-' + tab);
+      });
+      if (tab === 'kasir') { renderCategories(); renderPOSGrid(); focusScannerInput(); }
+      if (tab === 'barang') renderInventoryTable();
+      if (tab === 'riwayat') renderHistoryTable();
+      if (tab === 'laporan') renderReport();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => activateTab(btn.dataset.tab));
     });
 
     function focusScannerInput() {
@@ -1314,7 +1274,6 @@
       });
     });
 
-    // Mobile Cart Drawer Toggle
     document.getElementById('mobile-cart-bar').addEventListener('click', () => {
       document.getElementById('pos-cart-panel').classList.add('open');
     });
@@ -1322,7 +1281,6 @@
       document.getElementById('pos-cart-panel').classList.remove('open');
     });
 
-    // Checkout Process
     document.getElementById('btn-checkout').addEventListener('click', async () => {
       if (cart.length === 0) return;
       const total = cart.reduce((s, c) => s + (c.price * c.qty), 0);
@@ -1573,7 +1531,6 @@
       showToast('✅ Data barang berhasil disimpan!');
     });
 
-    // CSV Export & Import (Excel Friendly)
     document.getElementById('btn-export-csv').addEventListener('click', () => {
       const header = ['Barcode', 'Nama_Barang', 'Kategori', 'Stok', 'Harga_Dasar', 'Harga_Jual'];
       const rows = products.map((p) => [
@@ -1828,6 +1785,49 @@
       renderReport();
       showToast('🔄 Aplikasi di-reset ke data contoh.');
     });
+
+    // ==================== INITIALIZATION ====================
+    function applySettingsUI() {
+      document.getElementById('header-store-name').textContent = storeSettings.name;
+      document.getElementById('set-store-name').value = storeSettings.name;
+      document.getElementById('set-store-address').value = storeSettings.address;
+      document.getElementById('set-store-footer').value = storeSettings.footer;
+    }
+
+    async function bootstrap() {
+      try {
+        await initDB();
+        products = await dbGetAll('products');
+        transactions = await dbGetAll('transactions');
+        const savedSet = await dbGetAll('settings');
+        if (savedSet.length) {
+          const found = savedSet.find((s) => s.key === 'store');
+          if (found) storeSettings = found.value;
+        }
+
+        if (products.length === 0 && !safeGetFlag('warung_initialized')) {
+          for (const p of DEMO_PRODUCTS) {
+            await dbPut('products', p);
+          }
+          products = [...DEMO_PRODUCTS];
+          safeSetFlag('warung_initialized', '1');
+        }
+      } catch (err) {
+        products = [...DEMO_PRODUCTS];
+      }
+
+      applySettingsUI();
+      document.getElementById('history-date-filter').value = todayStr();
+      document.getElementById('report-date').value = todayStr();
+      document.getElementById('report-month').value = monthStr();
+
+      renderCategories();
+      renderPOSGrid();
+      renderInventoryTable();
+      renderHistoryTable();
+      renderReport();
+      focusScannerInput();
+    }
 
     bootstrap();
   </script>
